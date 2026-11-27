@@ -1,0 +1,3 @@
+# Only scripts/tex_compare.py needs these; every other script is stdlib-only.
+Pillow>=10.0
+numpy>=1.21

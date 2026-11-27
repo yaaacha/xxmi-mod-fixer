@@ -53,7 +53,14 @@ Then ask in plain words ("my Cantarella skin shows vanilla textures in the overw
 - An XXMI / 3DMigoto setup (XXMI Launcher or a standalone importer folder) with hunting available
   for frame dumps. The skill explains how to enable it, including keyboards without a numpad.
 - Python ≥ 3.8. All scripts use the standard library only, except `tex_compare.py`
-  (Pillow + numpy; the skill asks before installing them).
+  (Pillow + numpy, listed in `requirements.txt`; the skill asks before installing them).
+  To install them up front:
+
+  ```sh
+  python -m pip install --user -r requirements.txt
+  ```
+
+  On Windows use `py -3 -m pip install --user -r requirements.txt`.
 - Windows, Linux (Steam/Proton, Lutris, Heroic, Steam Deck) or macOS for the scripts;
   paths for each are in `references/platforms.md`.
 
