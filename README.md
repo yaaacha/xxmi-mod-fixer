@@ -31,16 +31,16 @@ spend reload after reload on guesses.
 **Claude Code** (personal skill):
 
 ```sh
-git clone https://github.com/<owner>/xxmi-mod-fixer ~/.claude/skills/xxmi-mod-fixer
+git clone https://github.com/yaaacha/xxmi-mod-fixer ~/.claude/skills/xxmi-mod-fixer
 ```
 
-On Windows: `git clone https://github.com/<owner>/xxmi-mod-fixer "$env:USERPROFILE\.claude\skills\xxmi-mod-fixer"`.
+On Windows: `git clone https://github.com/yaaacha/xxmi-mod-fixer "$env:USERPROFILE\.claude\skills\xxmi-mod-fixer"`.
 For one project only, clone into `<project>/.claude/skills/xxmi-mod-fixer` instead.
 
 **skills CLI** (works with several agents):
 
 ```sh
-npx skills add <owner>/xxmi-mod-fixer
+npx skills add yaaacha/xxmi-mod-fixer
 ```
 
 **Other agents**: point the agent at `SKILL.md`; it links to everything else it needs.
