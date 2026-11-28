@@ -124,3 +124,20 @@
 32. **Solaris navel (request).** Vanilla Lupa has none; Champion's painted navel was reprojected by 3D
     position onto Solaris' diffuse as a multiplicative shade and saved as uncompressed sRGB with mips.
     Size/position tweaks were rebuilt from the original backup each time.
+33. **Lynae "Simple Cleavage" (Jan 2026, WWMI BETA-2 export, mesh `0c33d628`).** Same port as Marin:
+    mesh swap, 126 aliases, bone remap, uv1 NaN → 0 (105k values). Merging several siblings' map files
+    assigned one new hash to two old textures (`265d844d` under both comp-0 and comp-1 atlases); building
+    the map from each sibling ini's own per-texture alias sections (first match wins) removed it. Two
+    `Components-6` "textures" were 2560×1440 screen captures (R10G10B10A2 / DXGI 46) — ignored.
+34. **…then black patches on the shirt, overworld only, shifting with movement; skin fine.** About ten
+    reloads went to wrong theories: uv1 copied from vanilla, uv1 recomputed from smoothed normals, junk
+    uv1 zeroed, vertex colours from vanilla (not read by the shader), shape keys moved/off, under-top
+    bone weights copied from the shirt, inward outline, the author's dead `[ShaderOverride]`
+    (`83810838…` gone since the update), streamed-texture aliases + dHash filters (needed for that
+    session's hashes, but not the cause). The cause: Lynae has a separate black inner mesh (vb0
+    `34c0d81d`, 14520 indices, solid-black texture `32a05905`) and a shadow mesh (`957ea5bd`, 1014),
+    drawn only in the overworld. Every other Lynae mod hides both in a side ini (`thing`, `Black Mesh`,
+    `BlackMesh`, `Shadow`); this one didn't. Two `handling = skip` sections fixed it. Lesson: diff the
+    objects drawn in the fine (menu) and broken (overworld) dumps first.
+35. **Reinstall in the middle of it.** IMM put back the original files; every fix was gone. Saved maps
+    and scripts reapplied the confirmed steps with identical counts; unconfirmed experiments were left out.
