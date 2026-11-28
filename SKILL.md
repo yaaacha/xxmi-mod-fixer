@@ -63,6 +63,10 @@ before writing ini code, and `references/platforms.md` for paths, launchers, Lin
 6. "It broke after your change" / "you said you changed nothing": prove it before theorising —
    list files under `Mods` modified since your last edit (mtime) and diff the mod's vars in
    `d3dx_user.ini`. Often the cause is another active mod (case 26) or a manager switch.
+7. Extra vanilla meshes: characters can have separate objects (own vb0) besides the body — black
+   inner layers, shadow proxies — that sibling mods hide in side inis (`handling = skip`, folders
+   like `thing`, `Black Mesh`, `Shadow`). List those hashes across the character's mods
+   (`grep -rl "handling = skip"`) and check the target mod hides them too (case 34).
 
 ## 2. Get a frame dump (when hashes must be discovered)
 
@@ -89,6 +93,8 @@ name each dump as they take it, then **verify the label by data** (which pixel s
 component uses), not by folder order — users skip or repeat a stage. `d3dx.ini` edits to
 `analyse_options` (e.g. adding `dump_cb`) need `F10` before dumping; `export_shaders = 1`
 needs a game restart. Say both explicitly, and check a dump has `*-cb*` files before relying on it.
+Verify by data: the dump's `log.txt` starts with the active `analyse_options` bits and
+`d3d11_log.txt` logs `analyse_options=` at each load — a dump taken before `F10` has the old options.
 
 ## 3. Read the dump
 
@@ -201,7 +207,12 @@ multiplicative shade so the target's own colour stays. Always rebuild from the o
   geometry stay untouched. Remap every copy of the mod (folders can differ in table size).
 - **Parts invisible while others of the same component show** ⇒ check `TexCoord.buf`/`Color.buf`
   for NaN: a NaN UV set (uv1) hides the part in current shaders. Set NaN → 0 only, verify nothing
-  else changed (backup `Meshes/TexCoord.buf.bak_before_nan`).
+  else changed (backup `Meshes/TexCoord.buf.bak_before_nan`). Old exports also carry non-NaN junk in
+  uv1 (|x| > 1, up to 3e4): zero it the same way. In WuWa body shaders uv1 is an octahedral-encoded
+  smoothed normal in the vertex's tangent frame (`Vector.buf`: bytes 0–3 tangent + handedness,
+  4–7 normal); the main VS blends the toon-shading normal towards it and the outline VS offsets
+  along it. `(0,0)` = "use the vertex normal", a safe neutral value. Vertex colour (`Color.buf`)
+  is not read by those body shaders — don't spend reloads on it.
 - Different layout / vertex count ⇒ the game changed the model; needs a re-export in Blender
   (WWMI Tools). Tell the user; don't fake it.
 - Exception — old-generation mod (e.g. WWMI 0.70) where only *vanilla* index counts or a few
@@ -282,6 +293,15 @@ Example: mod body gone from forte stage 2 although textures and mesh are fine.
 - After a failed experiment, revert it fully (ini from backup, extra files to the Recycle Bin)
   before the next one; keep only fixes the user confirmed.
 - Stop when the user says stop; summarise what was tried so nobody repeats it.
+- Same mod fine in one dump, broken in another (menu vs overworld): first diff the **draw lists** —
+  every vb0 drawn around the character, every pass per component, every slot hash — before any
+  buffer or shader theory. In case 34 that diff (an extra object only in the overworld) would
+  have replaced ten failed reloads.
+- An author's `[ShaderOverride…] handling = skip` dies silently when the update changes that
+  shader's hash (hash absent from every dump and ShaderCache). It also never suppressed the mod's
+  own `drawindexed` calls in its component sections — don't expect a successor hash to do so.
+- After a reinstall the mod's files are original again: reapply only the fixes the user confirmed,
+  from saved maps/scripts; identical change counts prove the files are the same version.
 
 ## 7. Report
 Summarise per mod: cause, what was added (counts), what was skipped and why, backups,
